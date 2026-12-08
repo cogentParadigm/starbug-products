@@ -57,6 +57,7 @@ class Migration extends AbstractMigration {
       ["options", "type" => "product_options", "exclude" => "always"],
       ["path", "type" => "path", "path" => "product/details/[products:id]", "pattern" => "product/[products:name]", "null" => true, "default" => "NULL"],
       ["payment_type", "type" => "string", "default" => "single"],
+      ["pricing_method", "type" => "string", "default" => "fixed"],
       ["price", "type" => "int", "default" => "0", "filter_var" => FILTER_SANITIZE_NUMBER_FLOAT],
       ["interval", "type" => "int", "null" => true, "default" => "NULL"],
       ["unit", "type" => "string", "null" => true, "default" => "NULL"],

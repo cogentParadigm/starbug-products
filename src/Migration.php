@@ -73,7 +73,11 @@ class Migration extends AbstractMigration {
       ["meta_description", "type" => "string", "length" => "255", "input_type" => "textarea", "default" => ""],
       ["position", "type" => "int", "default" => "0"],
       ["categories", "type" => "product_categories"],
-      ["tags", "type" => "product_tags"]
+      ["tags", "type" => "product_tags"],
+      ["width", "type" => "int", "default" => "0", "filter_var" => FILTER_SANITIZE_NUMBER_FLOAT],
+      ["length", "type" => "int", "default" => "0", "filter_var" => FILTER_SANITIZE_NUMBER_FLOAT],
+      ["height", "type" => "int", "default" => "0", "filter_var" => FILTER_SANITIZE_NUMBER_FLOAT],
+      ["weight", "type" => "int", "default" => "0", "filter_var" => FILTER_SANITIZE_NUMBER_FLOAT]
     );
 
     $this->schema->addTable(["products_options"],

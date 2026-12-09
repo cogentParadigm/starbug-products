@@ -15,7 +15,10 @@ class CalculatorTest extends TestCase {
   public function testMissingStrategyUsesCatalogUnitPrice(): void {
     $calculator = $this->calculator();
 
-    $this->assertSame(1198, $calculator->getTotal(["sku" => "PRODUCT-1", "price" => 599], 2));
+    $product = ["sku" => "PRODUCT-1", "price" => 599];
+
+    $this->assertSame(["price" => 599, "total" => null], $calculator->calculate($product, 2));
+    $this->assertSame(1198, $calculator->getTotal($product, 2));
   }
 
   public function testRegisteredStrategyReceivesEffectiveOptions(): void {
@@ -26,9 +29,12 @@ class CalculatorTest extends TestCase {
       "options" => ["color" => "blue"]
     ];
     $strategy = $this->createMock(StrategyInterface::class);
-    $strategy->expects($this->once())->method("getTotal")->with($product, 3)->willReturn(1750);
+    $amounts = ["price" => null, "total" => 1750];
+    $strategy->expects($this->exactly(2))->method("calculate")->with($product, 3)->willReturn($amounts);
 
-    $this->assertSame(1750, $this->calculator($strategy)->getTotal($product, 3));
+    $calculator = $this->calculator($strategy);
+    $this->assertSame($amounts, $calculator->calculate($product, 3));
+    $this->assertSame(1750, $calculator->getTotal($product, 3));
   }
 
   public function testUnknownStrategyDoesNotFallBackToCatalogPrice(): void {
@@ -39,7 +45,7 @@ class CalculatorTest extends TestCase {
 
   public function testStrategyFailureDoesNotFallBackToCatalogPrice(): void {
     $strategy = $this->createMock(StrategyInterface::class);
-    $strategy->method("getTotal")->willThrowException(new DomainException("Cannot price this configuration"));
+    $strategy->method("calculate")->willThrowException(new DomainException("Cannot price this configuration"));
 
     $this->expectException(DomainException::class);
     $this->expectExceptionMessage("Cannot price this configuration");

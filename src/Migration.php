@@ -33,6 +33,7 @@ class Migration extends AbstractMigration {
       ["slug", "type" => "string", "length" => "128", "default" => "", "slug" => "name"],
       ["description", "type" => "string", "length" => "255", "default" => ""],
       ["type", "type" => "string"],
+      ["behavior", "type" => "string", "length" => "16", "null" => true, "default" => "NULL"],
       ["required", "type" => "bool", "default" => "0"],
       ["parent", "type" => "int", "default" => "0", "materialized_path" => "tree_path"],
       ["position", "type" => "int", "ordered" => "parent"],

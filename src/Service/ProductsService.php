@@ -8,15 +8,33 @@ class ProductsService {
   public function __construct(private ProductRepository $products, private MountManager $filesystems) {
   }
 
-  public function findProduct(array $criteria): ?array {
-    return $this->products->find($criteria);
+  public function findOne(array $criteria): ?array {
+    return $this->products->findOne($criteria);
   }
 
-  public function getProductPhotos(int $productId, array $locations = []): array {
-    $photos = $this->products->photos($productId, $locations);
-    foreach ($photos as &$photo) {
+  public function findMany(array $criteria = [], array $options = []): array {
+    $products = $this->products->findMany($criteria);
+    if (in_array("photos", $options["include"] ?? [], true)) {
+      $photos = $this->photosByProduct(array_column($products, "id"));
+      foreach ($products as &$product) {
+        $product["photos"] = $photos[$product["id"]] ?? [];
+      }
+    }
+    return $products;
+  }
+
+  public function getPhotos(int $productId, array $locations = []): array {
+    return $this->photosByProduct([$productId], $locations)[$productId] ?? [];
+  }
+
+  private function photosByProduct(array $productIds, array $locations = []): array {
+    $photos = [];
+    foreach ($this->products->photos($productIds, $locations) as $photo) {
+      $productId = $photo["products_id"];
+      unset($photo["products_id"]);
       $photo["url"] = (string) $this->filesystems->getFilesystem($photo["location"])
         ->getUrl($photo["id"]."_".$photo["filename"]);
+      $photos[$productId][] = $photo;
     }
     return $photos;
   }

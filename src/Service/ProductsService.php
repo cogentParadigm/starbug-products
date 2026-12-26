@@ -23,13 +23,17 @@ class ProductsService {
     return $products;
   }
 
-  public function getPhotos(int $productId, array $locations = []): array {
+  public function findOptions(array $criteria): array {
+    return $this->products->findOptions($criteria);
+  }
+
+  public function findPhotos(int $productId, array $locations = []): array {
     return $this->photosByProduct([$productId], $locations)[$productId] ?? [];
   }
 
   private function photosByProduct(array $productIds, array $locations = []): array {
     $photos = [];
-    foreach ($this->products->photos($productIds, $locations) as $photo) {
+    foreach ($this->products->findPhotos($productIds, $locations) as $photo) {
       $productId = $photo["products_id"];
       unset($photo["products_id"]);
       $photo["url"] = (string) $this->filesystems->getFilesystem($photo["location"])

@@ -15,7 +15,11 @@ class ProductRepository {
     return $this->db->query("products")->conditions($criteria)->all();
   }
 
-  public function photos(array $productIds, array $locations = []): array {
+  public function findOptions(array $criteria): array {
+    return $this->db->query("product_options")->conditions($criteria)->all();
+  }
+
+  public function findPhotos(array $productIds, array $locations = []): array {
     if ($productIds === []) {
       return [];
     }
